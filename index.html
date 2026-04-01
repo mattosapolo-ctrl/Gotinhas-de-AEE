@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html class="light" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gotinhas de AEE - Educação Especial Inclusiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "tertiary": "#874e00",
+        "surface-bright": "#f4faff",
+        "on-background": "#001f2a",
+        "secondary": "#006874",
+        "tertiary-fixed-dim": "#ffb870",
+        "on-tertiary-fixed-variant": "#693c00",
+        "surface": "#f4faff",
+        "inverse-surface": "#163440",
+        "primary-fixed-dim": "#adc6ff",
+        "on-secondary-fixed-variant": "#004f57",
+        "on-secondary-fixed": "#001f24",
+        "tertiary-fixed": "#ffdcbe",
+        "outline": "#727785",
+        "on-error-container": "#93000a",
+        "surface-dim": "#c0dfee",
+        "primary-fixed": "#d8e2ff",
+        "inverse-primary": "#adc6ff",
+        "on-secondary": "#ffffff",
+        "inverse-on-surface": "#e0f4ff",
+        "on-tertiary-fixed": "#2c1600",
+        "on-primary-fixed": "#001a41",
+        "secondary-fixed-dim": "#67d6e6",
+        "secondary-container": "#7fedfe",
+        "outline-variant": "#c2c6d5",
+        "on-primary": "#ffffff",
+        "surface-container": "#d9f2ff",
+        "on-secondary-container": "#006b77",
+        "primary-container": "#2771df",
+        "on-surface": "#001f2a",
+        "on-error": "#ffffff",
+        "on-primary-fixed-variant": "#004494",
+        "surface-variant": "#c9e7f7",
+        "on-tertiary-container": "#fffbff",
+        "surface-tint": "#005ac1",
+        "error-container": "#ffdad6",
+        "on-tertiary": "#ffffff",
+        "on-surface-variant": "#424753",
+        "surface-container-high": "#ceedfd",
+        "surface-container-lowest": "#ffffff",
+        "background": "#f4faff",
+        "tertiary-container": "#aa6400",
+        "surface-container-low": "#e6f6ff",
+        "error": "#ba1a1a",
+        "surface-container-highest": "#c9e7f7",
+        "on-primary-container": "#fefcff",
+        "primary": "#0058bd"
+      },
+      fontFamily: {
+        "headline": ["Plus Jakarta Sans"],
+        "body": ["Be Vietnam Pro"],
+        "label": ["Plus Jakarta Sans"]
+      },
+      borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+    },
+  },
+}
+</script>
+<style>
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+.glass-card { background: rgba(255,255,255,0.6); backdrop-filter: blur(12px); }
+.signature-gradient { background: linear-gradient(135deg,#0058bd 0%,#2771df 100%); }
+.editorial-grid { display: grid; grid-template-columns: repeat(12,1fr); gap: 2rem; }
+[data-page] { display: none; }
+[data-page].active { display: block; }
+.nav-link { cursor: pointer; }
+.nav-link.active { color: #0058bd; border-bottom: 2px solid #0058bd; }
+.sidebar-link { cursor: pointer; }
+.sidebar-link.active { background: #dbeafe; color: #1e40af; border-radius: 0.75rem; }
+.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: #001f2a; color: white; padding: 0.75rem 1.5rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 600; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+input:focus, textarea:focus, select:focus { outline: 2px solid #0058bd; outline-offset: 2px; }
+.card-hover { transition: all 0.3s; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,88,189,0.08); }
+.chip { cursor: pointer; transition: all 0.2s; user-select: none; }
+.chip.selected { background: #0058bd; color: white; }
+.progress-bar { background: linear-gradient(90deg, #0058bd, #2771df); border-radius: 9999px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,31,42,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal-content { background: #f4faff; border-radius: 1.5rem; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.search-highlight { background: #d8e2ff; border-radius: 3px; padding: 0 2px; }
+</style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal overlay -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-content p-8" id="modal-content"></div>
+</div>
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 w-full bg-white/70 backdrop-blur-xl shadow-sm shadow-blue-900/5">
+  <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto font-headline tracking-tight">
+    <div class="flex items-center gap-8">
+      <span class="text-xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent cursor-pointer" onclick="navigate('home')">Gotinhas de AEE</span>
+      <nav class="hidden md:flex gap-6 text-sm">
+        <span class="nav-link px-2 py-1 transition-all duration-200 hover:text-blue-600" onclick="navigate('home')" data-nav="home">Início</span>
+        <span class="nav-link px-2 py-1 transition-all duration-200 hover:text-blue-600" onclick="navigate('materials')" data-nav="materials">Materiais</span>
+        <span class="nav-link px-2 py-1 transition-all duration-200 hover:text-blue-600" onclick="navigate('forum')" data-nav="forum">Fórum</span>
+        <span class="nav-link px-2 py-1 transition-all duration-200 hover:text-blue-600" onclick="navigate('blog')" data-nav="blog">Blog</span>
+        <span class="nav-link px-2 py-1 transition-all duration-200 hover:text-blue-600" onclick="navigate('about')" data-nav="about">Sobre</span>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="relative hidden sm:block">
+        <input id="global-search" class="bg-slate-100 border-none rounded-full py-2 px-5 text-sm w-44 focus:w-64 transition-all" placeholder="Buscar gotinhas..." type="text" onkeydown="if(event.key==='Enter') doSearch()"/>
+        <span class="material-symbols-outlined absolute right-3 top-2 text-slate-400 text-lg" style="font-size:18px;">search</span>
+      </div>
+      <button class="p-2 rounded-full hover:bg-slate-100 transition-colors" onclick="navigate('dashboard')" title="Meu perfil">
+        <span class="material-symbols-outlined text-blue-700" style="font-size:24px;">account_circle</span>
+      </button>
+      <button class="md:hidden p-2 rounded-full hover:bg-slate-100" onclick="toggleMobileMenu()">
+        <span class="material-symbols-outlined" style="font-size:24px;">menu</span>
+      </button>
+    </div>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 px-6 pb-4">
+    <div class="flex flex-col gap-2 pt-4 text-sm font-medium">
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('home');toggleMobileMenu()">Início</span>
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('materials');toggleMobileMenu()">Materiais</span>
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('forum');toggleMobileMenu()">Fórum</span>
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('blog');toggleMobileMenu()">Blog</span>
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('about');toggleMobileMenu()">Sobre</span>
+      <span class="py-2 nav-link cursor-pointer text-slate-600" onclick="navigate('dashboard');toggleMobileMenu()">Meu Painel</span>
+    </div>
+  </div>
+</header>
+
+<!-- Sidebar + Main layout wrapper -->
+<div class="flex max-w-7xl mx-auto">
+
+  <!-- Sidebar (hidden on mobile, shown on lg+) -->
+  <aside id="sidebar" class="hidden lg:flex flex-col w-64 shrink-0 sticky top-[73px] h-[calc(100vh-73px)] py-8 bg-slate-50 font-body text-sm rounded-r-3xl shadow-xl shadow-blue-900/10 z-30">
+    <div class="px-6 mb-8">
+      <h2 class="font-headline font-bold text-blue-700 text-base leading-tight">Gotinhas de AEE</h2>
+      <p class="text-xs text-slate-500 mt-1">Educação Especial Inclusiva</p>
+    </div>
+    <nav class="flex-1 space-y-1 px-2">
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('home')" data-sidebar="home">
+        <span class="material-symbols-outlined" style="font-size:20px;">home</span><span>Início</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('materials')" data-sidebar="materials">
+        <span class="material-symbols-outlined" style="font-size:20px;">folder_open</span><span>Materiais</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('forum')" data-sidebar="forum">
+        <span class="material-symbols-outlined" style="font-size:20px;">groups</span><span>Fórum</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('blog')" data-sidebar="blog">
+        <span class="material-symbols-outlined" style="font-size:20px;">article</span><span>Blog</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('newsletter')" data-sidebar="newsletter">
+        <span class="material-symbols-outlined" style="font-size:20px;">mail</span><span>Newsletter</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('about')" data-sidebar="about">
+        <span class="material-symbols-outlined" style="font-size:20px;">info</span><span>Sobre</span>
+      </span>
+      <span class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-200/60 cursor-pointer transition-all hover:translate-x-1" onclick="navigate('dashboard')" data-sidebar="dashboard">
+        <span class="material-symbols-outlined" style="font-size:20px;">analytics</span><span>Meu Painel</span>
+      </span>
+    </nav>
+    <div class="px-4 mt-auto">
+      <button class="w-full py-3 signature-gradient text-white font-semibold rounded-xl hover:opacity-90 transition-all" onclick="navigate('newsletter')">Assinar Blog</button>
+    </div>
+  </aside>
+
+  <!-- PAGES -->
+  <main class="flex-1 min-w-0">
+
+    <!-- ═══════════════════════════════════════ HOME PAGE ═══════════════════════════════════════ -->
+    <div data-page="home" class="active">
+      <!-- Hero Section -->
+      <section class="px-6 pt-10 pb-16 max-w-5xl mx-auto">
+        <div class="relative group overflow-hidden rounded-2xl bg-surface-container-low min-h-[420px] flex items-end cursor-pointer" onclick="navigate('blog')">
+          <div class="absolute inset-0 bg-gradient-to-br from-blue-900 to-blue-600 opacity-80"></div>
+          <div class="absolute inset-0 flex items-center justify-center opacity-10">
+            <span class="material-symbols-outlined text-white" style="font-size:280px; font-variation-settings:'FILL' 1;">water_drop</span>
+          </div>
+          <div class="relative z-10 p-8 md:p-14 max-w-2xl">
+            <span class="inline-block px-4 py-1.5 bg-amber-200 text-amber-900 font-bold text-xs tracking-wider rounded-full mb-5">DESTAQUE DO MÊS</span>
+            <h2 class="font-headline text-3xl md:text-5xl font-extrabold text-white leading-tight mb-5">Como transformar o brincar em ferramenta de inclusão.</h2>
+            <p class="text-white/85 text-base md:text-lg font-light leading-relaxed mb-7 max-w-xl">Estratégias práticas para tornar as atividades recreativas acessíveis a todas as crianças, respeitando cada tempo e cada gota de aprendizado.</p>
+            <button class="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-blue-700 font-bold rounded-full hover:bg-blue-50 transition-all active:scale-95" onclick="event.stopPropagation();navigate('article')">
+              Ler Artigo Completo
+              <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Chips -->
+      <section class="px-6 mb-10 max-w-5xl mx-auto overflow-x-auto">
+        <div class="flex gap-3 pb-2">
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-primary text-white rounded-xl font-medium text-sm selected" data-cat="todos" onclick="filterHome(this)">Todos os Temas</button>
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-surface-container-high text-on-surface-variant rounded-xl font-medium text-sm" data-cat="brincar" onclick="filterHome(this)">Semana do Brincar</button>
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-surface-container-high text-on-surface-variant rounded-xl font-medium text-sm" data-cat="recursos" onclick="filterHome(this)">Recursos Pedagógicos</button>
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-surface-container-high text-on-surface-variant rounded-xl font-medium text-sm" data-cat="autismo" onclick="filterHome(this)">Autismo &amp; Foco</button>
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-surface-container-high text-on-surface-variant rounded-xl font-medium text-sm" data-cat="adaptacao" onclick="filterHome(this)">Adaptação Curricular</button>
+          <button class="chip whitespace-nowrap px-5 py-2.5 bg-surface-container-high text-on-surface-variant rounded-xl font-medium text-sm" data-cat="tech" onclick="filterHome(this)">Tecnologia Assistiva</button>
+        </div>
+      </section>
+
+      <!-- Blog Grid -->
+      <section class="px-6 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+          <!-- Large post -->
+          <article class="md:col-span-8 group card-hover cursor-pointer" data-cats="recursos,brincar" onclick="navigate('article')">
+            <div class="relative aspect-video overflow-hidden rounded-2xl mb-5 bg-surface-container">
+              <div class="w-full h-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-blue-400" style="font-size:64px; font-variation-settings:'FILL' 1;">menu_book</span>
+              </div>
+              <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold tracking-widest text-primary uppercase">Materiais</div>
+            </div>
+            <h3 class="font-headline text-2xl font-bold mb-2 group-hover:text-primary transition-colors leading-snug">5 Materiais estruturados que você pode fazer em casa.</h3>
+            <p class="text-on-surface-variant text-sm line-clamp-2 leading-relaxed mb-3">A economia e a personalização são aliadas na criação de recursos que estimulam a autonomia do aluno com deficiência.</p>
+            <div class="flex items-center gap-3 text-xs text-outline">
+              <span class="font-medium text-secondary">Por Maria Silva</span>
+              <span>•</span>
+              <span>12 de Junho, 2024</span>
+              <span>•</span>
+              <span>6 min leitura</span>
+            </div>
+          </article>
+          <!-- Side post -->
+          <article class="md:col-span-4 group flex flex-col card-hover cursor-pointer" data-cats="brincar,adaptacao" onclick="navigate('article')">
+            <div class="relative aspect-square overflow-hidden rounded-2xl mb-5 bg-surface-container">
+              <div class="w-full h-full bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-teal-400" style="font-size:64px; font-variation-settings:'FILL' 1;">favorite</span>
+              </div>
+            </div>
+            <div class="mt-auto">
+              <span class="text-xs font-bold text-tertiary mb-2 block uppercase tracking-tighter">Inclusão Real</span>
+              <h3 class="font-headline text-lg font-bold mb-2 group-hover:text-primary transition-colors">O papel do cuidador na escola regular.</h3>
+              <p class="text-on-surface-variant text-sm line-clamp-3 leading-relaxed">Entenda os limites e as possibilidades dessa função essencial para a integração...</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom 3 cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7 mb-16">
+          <article class="group card-hover cursor-pointer" data-cats="tech,autismo" onclick="navigate('article')">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl mb-4 bg-surface-container">
+              <div class="w-full h-full bg-gradient-to-br from-indigo-100 to-indigo-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-indigo-400" style="font-size:48px; font-variation-settings:'FILL' 1;">smart_toy</span>
+              </div>
+            </div>
+            <h4 class="font-headline font-bold text-base mb-2 group-hover:text-primary transition-colors">Aplicativos que auxiliam na comunicação alternativa.</h4>
+            <p class="text-sm text-on-surface-variant mb-2">A tecnologia como ponte para quem ainda não encontrou sua voz.</p>
+            <span class="text-xs font-semibold text-outline">Leitura de 5 min</span>
+          </article>
+          <article class="group card-hover cursor-pointer" data-cats="adaptacao,recursos" onclick="navigate('article')">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl mb-4 bg-surface-container">
+              <div class="w-full h-full bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-orange-400" style="font-size:48px; font-variation-settings:'FILL' 1;">family_restroom</span>
+              </div>
+            </div>
+            <h4 class="font-headline font-bold text-base mb-2 group-hover:text-primary transition-colors">Família e Escola: O diálogo necessário.</h4>
+            <p class="text-sm text-on-surface-variant mb-2">Dicas para fortalecer a parceria no desenvolvimento do aluno.</p>
+            <span class="text-xs font-semibold text-outline">Leitura de 8 min</span>
+          </article>
+          <article class="group card-hover cursor-pointer" data-cats="brincar,recursos" onclick="navigate('article')">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl mb-4 bg-surface-container">
+              <div class="w-full h-full bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-green-500" style="font-size:48px; font-variation-settings:'FILL' 1;">park</span>
+              </div>
+            </div>
+            <h4 class="font-headline font-bold text-base mb-2 group-hover:text-primary transition-colors">Hortas sensoriais no ambiente escolar.</h4>
+            <p class="text-sm text-on-surface-variant mb-2">Estimulando os sentidos através do contato direto com a terra.</p>
+            <span class="text-xs font-semibold text-outline">Leitura de 6 min</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Newsletter Section -->
+      <section class="px-6 mb-16 max-w-5xl mx-auto">
+        <div class="relative bg-primary-container/15 rounded-2xl p-10 md:p-16 overflow-hidden">
+          <div class="absolute -top-20 -right-20 w-56 h-56 bg-primary/10 rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-secondary/10 rounded-full blur-3xl"></div>
+          <div class="relative z-10 grid md:grid-cols-2 gap-10 items-center">
+            <div>
+              <h2 class="font-headline text-3xl font-extrabold text-on-primary-container mb-3">Receba novas gotinhas de saber.</h2>
+              <p class="text-on-surface-variant text-base leading-relaxed">Assine nossa newsletter e receba semanalmente conteúdos exclusivos sobre educação especial.</p>
+            </div>
+            <div class="space-y-3">
+              <input id="home-email" class="w-full px-5 py-4 bg-white border-none rounded-xl text-on-surface placeholder:text-outline focus:ring-2 focus:ring-primary/30 transition-all shadow-sm" placeholder="Seu melhor e-mail" type="email"/>
+              <button class="w-full py-4 bg-primary text-white font-bold rounded-xl hover:opacity-90 transition-all active:scale-95" onclick="subscribe('home-email')">Quero me inscrever</button>
+              <p class="text-xs text-center text-outline">Respeitamos sua privacidade. Saia quando quiser.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══════════════════════════════════════ MATERIALS PAGE ═══════════════════════════════════════ -->
+    <div data-page="materials">
+      <div class="px-6 py-10 max-w-5xl mx-auto">
+        <header class="mb-12">
+          <h1 class="font-headline text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight leading-tight mb-4">
+            Materiais <span class="text-primary italic">Pedagógicos</span>
+          </h1>
+          <p class="text-on-surface-variant text-lg max-w-2xl leading-relaxed">Explore nossa biblioteca curada de recursos para o Atendimento Educacional Especializado.</p>
+        </header>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-4 mb-8">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-4 top-3.5 text-outline" style="font-size:18px;">search</span>
+            <input id="mat-search" class="w-full bg-surface-container-high border-none rounded-full pl-11 pr-5 py-3 text-sm focus:ring-2 focus:ring-primary/20" placeholder="Buscar materiais..." type="text" oninput="filterMaterials()"/>
+          </div>
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button class="mat-filter chip whitespace-nowrap px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium selected" data-filter="all" onclick="filterMaterials(this)">Todos</button>
+            <button class="mat-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-filter="jogos" onclick="filterMaterials(this)">Jogos</button>
+            <button class="mat-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-filter="tatil" onclick="filterMaterials(this)">Táteis</button>
+            <button class="mat-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-filter="visual" onclick="filterMaterials(this)">Visuais</button>
+          </div>
+        </div>
+
+        <!-- Jogos Section -->
+        <section class="mb-12" data-section="jogos">
+          <div class="flex items-center gap-4 mb-7">
+            <span class="w-2 h-8 bg-tertiary rounded-full"></span>
+            <h2 class="font-headline text-2xl font-bold">Jogos Educativos</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+            <div class="mat-card card-hover bg-surface-container-lowest rounded-2xl overflow-hidden" data-type="jogos" data-title="Dominó das Emoções">
+              <div class="h-52 bg-gradient-to-br from-yellow-100 to-orange-100 flex items-center justify-center relative">
+                <span class="material-symbols-outlined text-orange-400" style="font-size:64px; font-variation-settings:'FILL' 1;">sentiment_satisfied</span>
+                <div class="absolute top-4 left-4"><span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Novo</span></div>
+              </div>
+              <div class="p-7">
+                <h3 class="font-headline text-lg font-bold mb-2">Dominó das Emoções</h3>
+                <p class="text-on-surface-variant text-sm mb-5 leading-relaxed">Jogo lúdico para identificação e nomeação de sentimentos através de expressões faciais coloridas e intuitivas.</p>
+                <button class="w-full py-3 flex items-center justify-center gap-2 signature-gradient text-white rounded-full font-bold hover:opacity-90 transition-all active:scale-95" onclick="downloadMat('Dominó das Emoções')">
+                  <span class="material-symbols-outlined" style="font-size:16px;">download</span> Download PDF
+                </button>
+              </div>
+            </div>
+            <div class="mat-card card-hover bg-surface-container-lowest rounded-2xl overflow-hidden" data-type="jogos" data-title="Sequência Lógica Visual">
+              <div class="h-52 bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
+                <span class="material-symbols-outlined text-indigo-400" style="font-size:64px; font-variation-settings:'FILL' 1;">schema</span>
+              </div>
+              <div class="p-7">
+                <h3 class="font-headline text-lg font-bold mb-2">Sequência Lógica Visual</h3>
+                <p class="text-on-surface-variant text-sm mb-5 leading-relaxed">Conjunto de cartões para estimular o raciocínio temporal e a ordenação de fatos do cotidiano escolar.</p>
+                <button class="w-full py-3 flex items-center justify-center gap-2 signature-gradient text-white rounded-full font-bold hover:opacity-90 transition-all active:scale-95" onclick="downloadMat('Sequência Lógica Visual')">
+                  <span class="material-symbols-outlined" style="font-size:16px;">download</span> Download PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Táteis Section -->
+        <section class="mb-12" data-section="tatil">
+          <div class="flex items-center gap-4 mb-7">
+            <span class="w-2 h-8 bg-secondary rounded-full"></span>
+            <h2 class="font-headline text-2xl font-bold">Atividades Táteis</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="mat-card md:col-span-2 card-hover bg-surface-container-low rounded-2xl p-7 flex flex-col md:flex-row gap-7 items-center" data-type="tatil" data-title="Alfabeto Tátil">
+              <div class="w-full md:w-48 h-44 rounded-xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-teal-500" style="font-size:56px; font-variation-settings:'FILL' 1;">back_hand</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-xl font-bold mb-3">Alfabeto Tátil</h3>
+                <p class="text-on-surface-variant text-sm leading-relaxed mb-5">Guia para construção de letras em alto relevo utilizando materiais recicláveis e texturas diversas para estímulo sensorial.</p>
+                <button class="px-6 py-2.5 bg-on-surface text-surface rounded-full font-bold text-sm flex items-center gap-2 hover:opacity-80 transition-all" onclick="downloadMat('Alfabeto Tátil')">
+                  <span class="material-symbols-outlined" style="font-size:16px;">description</span> Ver Guia Completo
+                </button>
+              </div>
+            </div>
+            <div class="mat-card card-hover bg-tertiary-fixed rounded-2xl p-7 flex flex-col justify-between" data-type="tatil" data-title="Trilha das Texturas">
+              <div>
+                <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center mb-5 shadow-sm">
+                  <span class="material-symbols-outlined text-tertiary" style="font-size:20px;">pan_tool</span>
+                </div>
+                <h3 class="font-headline text-base font-bold mb-2">Trilha das Texturas</h3>
+                <p class="text-on-tertiary-fixed-variant text-xs leading-relaxed">Atividade para percepção podotátil com diferentes superfícies.</p>
+              </div>
+              <button class="mt-7 text-tertiary font-bold text-xs uppercase tracking-widest flex items-center gap-2 hover:gap-3 transition-all" onclick="downloadMat('Trilha das Texturas')">
+                Baixar Agora <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visuais Section -->
+        <section class="mb-12" data-section="visual">
+          <div class="flex items-center gap-4 mb-7">
+            <span class="w-2 h-8 bg-primary rounded-full"></span>
+            <h2 class="font-headline text-2xl font-bold">Recursos Visuais</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
+            <div class="mat-card flex flex-col card-hover" data-type="visual" data-title="Rotina Ilustrada">
+              <div class="aspect-square rounded-xl overflow-hidden mb-4 bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-purple-400" style="font-size:48px; font-variation-settings:'FILL' 1;">today</span>
+              </div>
+              <h4 class="font-headline font-bold mb-1">Rotina Ilustrada</h4>
+              <p class="text-xs text-on-surface-variant mb-4 leading-relaxed">Painéis de comunicação alternativa para organização do dia.</p>
+              <a class="text-primary text-sm font-semibold flex items-center gap-1 hover:underline underline-offset-4 cursor-pointer" onclick="downloadMat('Rotina Ilustrada')">
+                PDF Grátis <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+              </a>
+            </div>
+            <div class="mat-card flex flex-col card-hover" data-type="visual" data-title="Mapa de Emoções">
+              <div class="aspect-square rounded-xl overflow-hidden mb-4 bg-gradient-to-br from-pink-100 to-pink-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-pink-400" style="font-size:48px; font-variation-settings:'FILL' 1;">mood</span>
+              </div>
+              <h4 class="font-headline font-bold mb-1">Mapa de Emoções</h4>
+              <p class="text-xs text-on-surface-variant mb-4 leading-relaxed">Suporte visual para autorregulação emocional em sala.</p>
+              <a class="text-primary text-sm font-semibold flex items-center gap-1 hover:underline underline-offset-4 cursor-pointer" onclick="downloadMat('Mapa de Emoções')">
+                PDF Grátis <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+              </a>
+            </div>
+            <div class="mat-card flex flex-col card-hover" data-type="visual" data-title="Histórias Sociais">
+              <div class="aspect-square rounded-xl overflow-hidden mb-4 bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-amber-500" style="font-size:48px; font-variation-settings:'FILL' 1;">auto_stories</span>
+              </div>
+              <h4 class="font-headline font-bold mb-1">Histórias Sociais</h4>
+              <p class="text-xs text-on-surface-variant mb-4 leading-relaxed">Roteiros visuais para interação e comportamento social.</p>
+              <a class="text-primary text-sm font-semibold flex items-center gap-1 hover:underline underline-offset-4 cursor-pointer" onclick="downloadMat('Histórias Sociais')">
+                PDF Grátis <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- No results msg -->
+        <div id="mat-no-results" class="hidden text-center py-16 text-on-surface-variant">
+          <span class="material-symbols-outlined text-5xl mb-4 block text-outline">search_off</span>
+          <p class="text-lg font-medium">Nenhum material encontrado.</p>
+          <p class="text-sm">Tente outros termos ou categorias.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ FORUM PAGE ═══════════════════════════════════════ -->
+    <div data-page="forum">
+      <div class="px-6 py-10 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-12">
+          <div>
+            <h1 class="font-headline text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight leading-tight">
+              Fórum da <span class="text-primary italic">Comunidade</span>
+            </h1>
+            <p class="mt-3 text-on-surface-variant max-w-lg leading-relaxed">Um espaço seguro para trocar experiências e apoio sobre Educação Especial Inclusiva.</p>
+          </div>
+          <button class="inline-flex items-center gap-2 px-7 py-3.5 signature-gradient text-white font-bold rounded-full shadow-lg shadow-primary/20 hover:scale-105 transition-all active:scale-95" onclick="openNewTopicModal()">
+            <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span> Novo Tópico
+          </button>
+        </div>
+
+        <!-- Category filter -->
+        <div class="flex gap-2 mb-8 overflow-x-auto pb-1">
+          <button class="forum-filter chip whitespace-nowrap px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium selected" data-fcat="all" onclick="filterForum(this)">Todos</button>
+          <button class="forum-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-fcat="Pedagogia" onclick="filterForum(this)">Pedagogia</button>
+          <button class="forum-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-fcat="Relatos de Caso" onclick="filterForum(this)">Relatos de Caso</button>
+          <button class="forum-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-fcat="Materiais" onclick="filterForum(this)">Materiais</button>
+          <button class="forum-filter chip whitespace-nowrap px-4 py-2 bg-surface-container-high text-on-surface-variant rounded-xl text-sm font-medium" data-fcat="Dúvidas Gerais" onclick="filterForum(this)">Dúvidas Gerais</button>
+        </div>
+
+        <!-- Featured + topics -->
+        <div id="forum-list" class="space-y-5">
+          <!-- Topics rendered by JS -->
+        </div>
+
+        <div class="flex justify-center mt-10">
+          <button class="px-9 py-3 rounded-full border-2 border-primary/20 text-primary font-bold hover:bg-primary hover:text-white transition-all duration-300" onclick="loadMoreForum()">Ver Mais Tópicos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ BLOG PAGE ═══════════════════════════════════════ -->
+    <div data-page="blog">
+      <div class="px-6 py-10 max-w-5xl mx-auto">
+        <!-- Featured -->
+        <section class="mb-14">
+          <div class="relative group overflow-hidden rounded-2xl bg-surface-container-low min-h-[380px] flex flex-col md:flex-row shadow-sm card-hover cursor-pointer" onclick="navigate('article')">
+            <div class="w-full md:w-3/5 h-56 md:h-auto bg-gradient-to-br from-blue-200 to-blue-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-blue-600/60" style="font-size:100px; font-variation-settings:'FILL' 1;">device_hub</span>
+            </div>
+            <div class="w-full md:w-2/5 p-8 md:p-12 flex flex-col justify-center bg-surface-container-lowest">
+              <span class="inline-block px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider mb-5">Destaque</span>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-on-surface leading-tight mb-5 tracking-tight font-headline">Transformando a Inclusão através da Tecnologia Assistiva</h1>
+              <p class="text-on-surface-variant text-base leading-relaxed mb-7 line-clamp-3">Exploramos como as novas ferramentas digitais estão quebrando barreiras na Educação Especial e proporcionando autonomia para alunos neurodivergentes.</p>
+              <button class="inline-flex items-center justify-center h-11 px-7 rounded-full signature-gradient text-on-primary font-bold transition-all hover:shadow-lg hover:shadow-primary/20 active:scale-95 w-fit" onclick="event.stopPropagation();navigate('article')">
+                Ler Artigo Completo
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="flex flex-col lg:flex-row gap-14">
+          <!-- Feed -->
+          <div class="lg:w-2/3">
+            <h2 class="text-xl font-extrabold text-blue-800 mb-8 flex items-center gap-3 font-headline">
+              <span class="w-7 h-1 bg-primary rounded-full"></span> Artigos Recentes
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 gap-y-10" id="blog-grid">
+              <!-- rendered by JS -->
+            </div>
+            <!-- Pagination -->
+            <div class="mt-16 flex justify-center gap-3">
+              <button class="w-11 h-11 rounded-full border border-primary/20 flex items-center justify-center text-primary hover:bg-primary-fixed transition-colors" onclick="blogPage(-1)">
+                <span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span>
+              </button>
+              <div id="blog-pages" class="flex gap-2"></div>
+              <button class="w-11 h-11 rounded-full border border-primary/20 flex items-center justify-center text-primary hover:bg-primary-fixed transition-colors" onclick="blogPage(1)">
+                <span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <aside class="lg:w-1/3 space-y-10">
+            <!-- Newsletter -->
+            <div class="bg-blue-50/60 p-7 rounded-2xl shadow-sm border border-blue-100/20">
+              <div class="w-11 h-11 bg-primary-container text-on-primary rounded-xl flex items-center justify-center mb-5">
+                <span class="material-symbols-outlined" style="font-size:20px;">mail</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-on-surface mb-2 font-headline">Drops de Saber</h3>
+              <p class="text-sm text-on-surface-variant mb-5 leading-relaxed">Receba semanalmente conteúdos curados sobre inclusão e práticas pedagógicas.</p>
+              <div class="space-y-3">
+                <input id="blog-email" class="w-full bg-white border-none focus:ring-2 focus:ring-primary/20 rounded-lg h-11 px-4 text-sm shadow-sm" placeholder="Seu melhor e-mail" type="email"/>
+                <button class="w-full h-11 bg-primary text-on-primary rounded-lg font-bold active:scale-95 shadow-lg shadow-primary/10" onclick="subscribe('blog-email')">Inscrever-se</button>
+              </div>
+            </div>
+            <!-- Categories -->
+            <div>
+              <h3 class="text-base font-extrabold text-blue-800 mb-5 font-headline">Categorias</h3>
+              <div class="flex flex-wrap gap-2">
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">Tecnologia Assistiva</a>
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">TEA</a>
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">Práticas Pedagógicas</a>
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">Legislação</a>
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">Neurociência</a>
+                <a class="px-4 py-2 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary transition-all text-sm font-medium text-on-surface-variant cursor-pointer">Família</a>
+              </div>
+            </div>
+            <!-- Popular -->
+            <div>
+              <h3 class="text-base font-extrabold text-blue-800 mb-5 font-headline">Mais Populares</h3>
+              <div class="space-y-6">
+                <a class="flex gap-4 group cursor-pointer" onclick="navigate('article')">
+                  <div class="w-18 h-18 rounded-lg overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center shrink-0" style="width:72px;height:72px;">
+                    <span class="material-symbols-outlined text-slate-400" style="font-size:32px; font-variation-settings:'FILL' 1;">school</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">Como montar uma Sala de Recursos Multifuncionais</h4>
+                    <p class="text-xs text-on-surface-variant mt-1.5">12 de Out, 2023</p>
+                  </div>
+                </a>
+                <a class="flex gap-4 group cursor-pointer" onclick="navigate('article')">
+                  <div class="w-18 h-18 rounded-lg overflow-hidden bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center shrink-0" style="width:72px;height:72px;">
+                    <span class="material-symbols-outlined text-blue-400" style="font-size:32px; font-variation-settings:'FILL' 1;">assignment</span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">A importância do PDI: Guia de Elaboração</h4>
+                    <p class="text-xs text-on-surface-variant mt-1.5">05 de Set, 2023</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ ARTICLE PAGE ═══════════════════════════════════════ -->
+    <div data-page="article">
+      <div class="max-w-5xl mx-auto px-6 py-10 flex flex-col lg:flex-row gap-14">
+        <article class="flex-1">
+          <div class="mb-5">
+            <button class="flex items-center gap-2 text-primary text-sm font-semibold mb-6 hover:underline" onclick="navigate('blog')">
+              <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Voltar ao Blog
+            </button>
+            <div class="flex gap-2 mb-5">
+              <span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-xl text-xs font-semibold uppercase tracking-wider">Recursos</span>
+              <span class="bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-xl text-xs font-semibold uppercase tracking-wider">Acessibilidade</span>
+            </div>
+            <h1 class="font-headline text-3xl md:text-5xl font-extrabold text-on-surface leading-tight tracking-tight mb-7">Estratégias Lúdicas para o Atendimento Educacional Especializado</h1>
+            <div class="flex items-center gap-4 mb-9">
+              <div class="w-13 h-13 rounded-full bg-blue-200 flex items-center justify-center" style="width:52px;height:52px;">
+                <span class="material-symbols-outlined text-blue-600" style="font-size:28px; font-variation-settings:'FILL' 1;">person</span>
+              </div>
+              <div>
+                <p class="font-semibold text-on-surface">Profa. Ana Carolina Mendes</p>
+                <p class="text-sm text-on-surface-variant">12 de Junho, 2024 · 8 min de leitura</p>
+              </div>
+            </div>
+          </div>
+          <div class="w-full aspect-video mb-10 rounded-2xl overflow-hidden shadow-xl">
+            <div class="w-full h-full bg-gradient-to-br from-blue-200 to-teal-200 flex items-center justify-center">
+              <span class="material-symbols-outlined text-blue-400/60" style="font-size:96px; font-variation-settings:'FILL' 1;">auto_stories</span>
+            </div>
+          </div>
+          <div class="font-body space-y-6 text-on-surface-variant leading-relaxed text-base">
+            <p class="text-lg font-medium text-primary leading-relaxed italic">O brincar no AEE transcende a simples diversão. É a ponte fundamental que conecta o potencial cognitivo do aluno à sua realidade social e emocional.</p>
+            <p>A educação especial inclusiva demanda olhar atento e sensibilidade. Quando pensamos em "Gotinhas de AEE", estamos falando justamente sobre esses pequenos gestos diários que, acumulados, geram um oceano de desenvolvimento. O lúdico permite que a criança com deficiência explore suas habilidades sem o peso da cobrança formal imediata.</p>
+            <h2 class="font-headline text-2xl font-bold text-on-surface mt-10 mb-4">O Papel do Professor Mediador</h2>
+            <p>Diferente do ensino regular, no AEE o professor atua como um provocador de descobertas. Não se trata de ensinar o conteúdo, mas de fornecer as ferramentas físicas e cognitivas para que o aluno acesse o currículo comum.</p>
+            <div class="bg-surface-container-low p-7 rounded-xl border-l-4 border-primary my-8">
+              <p class="italic text-on-surface-variant">"A verdadeira inclusão não é apenas colocar o aluno na sala de aula, é garantir que ele tenha as condições de ser protagonista da sua própria aprendizagem através de recursos adaptados."</p>
+            </div>
+            <p>Para implementar estratégias lúdicas eficazes, sugerimos a utilização de materiais táteis e de alta previsibilidade visual. Jogos que utilizam o contraste de cores e texturas diferentes ajudam alunos com baixa visão ou transtorno do espectro autista a manterem o foco e a motivação.</p>
+            <h2 class="font-headline text-2xl font-bold text-on-surface mt-10 mb-4">Estratégias Práticas</h2>
+            <ul class="space-y-3 list-none">
+              <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Utilize recursos com alto contraste visual para facilitar a percepção.</span></li>
+              <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Incorpore texturas diferentes em materiais manipuláveis.</span></li>
+              <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Crie rotinas previsíveis com suporte visual de pictogramas.</span></li>
+              <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Valorize o tempo de cada aluno respeitando seu ritmo singular.</span></li>
+            </ul>
+          </div>
+          <!-- Actions -->
+          <div class="mt-12 pt-7 border-t border-outline-variant flex flex-wrap justify-between items-center gap-5">
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Compartilhe</span>
+              <button class="w-9 h-9 flex items-center justify-center rounded-full bg-surface-container-high text-primary hover:bg-primary hover:text-white transition-all" onclick="showToast('Link copiado!')">
+                <span class="material-symbols-outlined" style="font-size:18px;">link</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-5">
+              <button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors" onclick="likeArticle(this)">
+                <span class="material-symbols-outlined" style="font-size:20px;">favorite</span>
+                <span class="like-count font-medium">128 Curtidas</span>
+              </button>
+              <button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+                <span class="material-symbols-outlined" style="font-size:20px;">mode_comment</span>
+                <span class="font-medium">24 Comentários</span>
+              </button>
+            </div>
+          </div>
+          <!-- Comments -->
+          <section class="mt-16">
+            <h3 class="font-headline text-xl font-bold mb-7">Discussão (3)</h3>
+            <div class="space-y-6" id="comments-list">
+              <!-- rendered by JS -->
+            </div>
+            <div class="mt-10 bg-surface-container-high p-7 rounded-2xl">
+              <h4 class="font-headline font-bold mb-4">Deixe um comentário</h4>
+              <textarea id="comment-input" class="w-full bg-surface-container-lowest border-none rounded-xl p-4 focus:ring-2 focus:ring-primary/20 placeholder:text-outline-variant min-h-28 mb-3" placeholder="O que você achou deste artigo?"></textarea>
+              <button class="signature-gradient text-white px-7 py-3 rounded-full font-bold hover:shadow-lg active:scale-95 transition-all" onclick="addComment()">Publicar Comentário</button>
+            </div>
+          </section>
+        </article>
+        <!-- Article Sidebar -->
+        <aside class="lg:w-72 space-y-10 shrink-0">
+          <div class="bg-surface-container p-7 rounded-2xl">
+            <h3 class="font-headline font-bold text-lg mb-3">O Blog</h3>
+            <p class="text-sm text-on-surface-variant leading-relaxed mb-5">O Gotinhas de AEE é um espaço dedicado à partilha de saberes sobre a Educação Especial Inclusiva.</p>
+            <button class="w-full bg-white text-primary px-5 py-3 rounded-xl font-bold text-sm shadow-sm hover:translate-x-1 transition-transform" onclick="navigate('about')">Saiba mais</button>
+          </div>
+          <div class="signature-gradient p-7 rounded-2xl text-white">
+            <span class="material-symbols-outlined text-2xl mb-3 block" style="font-variation-settings:'FILL' 1;">mail</span>
+            <h3 class="font-headline font-bold text-lg mb-2">Fique por dentro</h3>
+            <p class="text-xs text-blue-100 mb-5 leading-relaxed">Receba novos materiais e insights pedagógicos direto no seu e-mail.</p>
+            <input id="art-email" class="w-full bg-white/20 border-none rounded-xl placeholder:text-blue-100 text-sm py-2.5 px-4 focus:ring-white mb-3" placeholder="Seu melhor e-mail" type="email"/>
+            <button class="w-full bg-white text-primary py-2.5 rounded-xl font-bold text-sm hover:bg-blue-50 transition-colors" onclick="subscribe('art-email')">Assinar Blog</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ ABOUT PAGE ═══════════════════════════════════════ -->
+    <div data-page="about">
+      <!-- Hero -->
+      <section class="px-6 py-16 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-bold mb-5 uppercase tracking-wide">Nossa Jornada</span>
+          <h1 class="font-headline text-4xl lg:text-6xl font-extrabold text-on-surface leading-tight tracking-tight mb-7">
+            Um espaço para compartilhar e transformar a <span class="text-primary italic">Educação Inclusiva</span>.
+          </h1>
+          <p class="text-lg text-on-surface-variant leading-relaxed max-w-2xl">Acreditamos que cada gota de conhecimento conta. O Gotinhas de AEE nasceu do desejo de unir corações e mentes em prol de uma aprendizagem sem barreiras.</p>
+        </div>
+        <div class="lg:col-span-5 relative">
+          <div class="rounded-2xl overflow-hidden shadow-2xl transform rotate-2 bg-gradient-to-br from-blue-200 to-teal-300 flex items-center justify-center" style="height:380px;">
+            <span class="material-symbols-outlined text-blue-600/40" style="font-size:160px; font-variation-settings:'FILL' 1;">school</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- What moves us -->
+      <section class="bg-surface-container-low py-20 px-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div class="md:col-span-2 bg-surface-container-lowest p-10 rounded-2xl shadow-sm">
+            <h2 class="text-2xl font-bold mb-5 text-primary font-headline">O que nos move?</h2>
+            <p class="text-base leading-relaxed text-on-surface mb-5">O Gotinhas de AEE não é apenas um blog; é um ecossistema vivo de colaboração. Professores de AEE, pais, terapeutas e entusiastas se encontram aqui para trocar muito mais do que materiais: trocamos esperança e caminhos.</p>
+            <div class="flex flex-wrap gap-3">
+              <span class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-medium text-sm">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">draw</span> Materiais Pedagógicos
+              </span>
+              <span class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-medium text-sm">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">groups</span> Relatos de Experiência
+              </span>
+              <span class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-medium text-sm">
+                <span class="material-symbols-outlined text-primary" style="font-size:16px;">psychology</span> Estratégias de Ensino
+              </span>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm flex flex-col">
+            <div class="h-52 bg-gradient-to-br from-teal-100 to-teal-300 flex items-center justify-center">
+              <span class="material-symbols-outlined text-teal-500/60" style="font-size:80px; font-variation-settings:'FILL' 1;">handshake</span>
+            </div>
+            <div class="p-7">
+              <h3 class="font-bold text-lg mb-2 font-headline">Conexão Real</h3>
+              <p class="text-on-surface-variant text-sm">Conectamos realidades de diferentes partes do país para humanizar o ensino.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mission -->
+      <section class="py-20 px-6 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="pt-10 space-y-4">
+              <div class="aspect-square bg-secondary-container/30 rounded-xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-secondary" style="font-size:40px; font-variation-settings:'FILL' 1;">favorite</span>
+              </div>
+              <div class="h-52 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-green-500" style="font-size:56px; font-variation-settings:'FILL' 1;">child_care</span>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="h-52 bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-purple-400" style="font-size:56px; font-variation-settings:'FILL' 1;">psychology</span>
+              </div>
+              <div class="aspect-square signature-gradient rounded-xl flex items-center justify-center shadow-lg">
+                <span class="material-symbols-outlined text-white" style="font-size:40px; font-variation-settings:'FILL' 1;">auto_awesome</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-7">
+            <h2 class="text-3xl font-extrabold tracking-tight font-headline">Nossa Missão é <br/><span class="text-tertiary">Acessibilidade Plena</span></h2>
+            <div class="space-y-5 text-base text-on-surface-variant leading-relaxed">
+              <p>Não aceitamos que o conhecimento fique guardado em gavetas. Nossa missão é democratizar as melhores práticas de Educação Especial através da colaboração comunitária radical.</p>
+              <ul class="space-y-3">
+                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Tornar recursos de alta qualidade gratuitos para todos.</span></li>
+                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Dar voz a quem vive a inclusão no dia a dia.</span></li>
+                <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary mt-0.5" style="font-size:18px; font-variation-settings:'FILL' 1;">check_circle</span><span>Construir uma rede de apoio emocional e profissional.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Community -->
+      <section class="bg-surface-container py-20 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+          <h2 class="text-2xl font-bold mb-3 font-headline">Quem compõe as "Gotinhas"?</h2>
+          <p class="text-on-surface-variant mb-10 text-base">Nossa comunidade é diversa, plural e acolhedora.</p>
+          <div class="flex flex-wrap justify-center gap-3 mb-14">
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Professores de AEE</span>
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Psicopedagogos</span>
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Mães e Pais</span>
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Fonoaudiólogos</span>
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Pesquisadores</span>
+            <span class="px-7 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container font-semibold shadow-sm text-sm">Estudantes</span>
+          </div>
+          <div class="glass-card p-10 rounded-2xl border border-white/40 shadow-xl max-w-2xl mx-auto text-left relative overflow-hidden">
+            <span class="material-symbols-outlined text-3xl text-primary mb-5 block" style="font-variation-settings:'FILL' 1;">format_quote</span>
+            <p class="text-xl font-medium text-on-surface mb-7 italic">"Encontrei aqui não só atividades para meus alunos, mas um grupo que entende os desafios e celebra cada pequena vitória da educação inclusiva."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-blue-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-blue-600" style="font-size:22px; font-variation-settings:'FILL' 1;">person</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm">Dra. Mariana Silva</p>
+                <p class="text-xs text-on-surface-variant">Professora Colaboradora</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="py-20 px-6 max-w-5xl mx-auto text-center">
+        <div class="signature-gradient p-14 lg:p-20 rounded-2xl text-white shadow-2xl relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-56 h-56 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <h2 class="text-3xl lg:text-5xl font-extrabold mb-7 relative z-10 font-headline">Quer fazer parte?</h2>
+          <p class="text-lg lg:text-xl opacity-90 mb-10 max-w-xl mx-auto relative z-10">Sua experiência pode ser a gotinha que faltava no oceano de alguém.</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
+            <button class="bg-white text-primary px-9 py-4 rounded-full font-extrabold text-base hover:bg-surface-container transition-colors shadow-lg" onclick="navigate('newsletter')">Saiba como colaborar</button>
+            <button class="bg-transparent border-2 border-white/60 text-white px-9 py-4 rounded-full font-bold text-base hover:bg-white/10 transition-colors" onclick="navigate('materials')">Ver materiais</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══════════════════════════════════════ NEWSLETTER PAGE ═══════════════════════════════════════ -->
+    <div data-page="newsletter">
+      <section class="relative px-6 pt-16 pb-24 overflow-hidden">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+          <div>
+            <span class="inline-block px-4 py-1.5 rounded-xl bg-secondary-container text-on-secondary-container font-bold text-sm mb-5">Comunidade de AEE</span>
+            <h1 class="font-headline text-4xl lg:text-6xl font-extrabold text-on-surface leading-tight tracking-tight mb-7">Gotinhas de conhecimento para uma educação <span class="text-primary italic">verdadeiramente inclusiva.</span></h1>
+            <p class="text-lg text-on-surface-variant mb-9 max-w-xl leading-relaxed">Receba semanalmente estratégias práticas, recursos adaptados e reflexões profundas para transformar sua prática pedagógica.</p>
+            <div class="flex flex-col sm:flex-row gap-4 max-w-lg">
+              <input id="nl-email" class="flex-grow px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary text-on-surface placeholder:text-on-surface-variant/60" placeholder="Seu melhor e-mail" type="email"/>
+              <button class="signature-gradient text-white px-7 py-4 rounded-full font-bold hover:shadow-xl hover:shadow-primary/20 transition-all active:scale-95" onclick="subscribe('nl-email')">Quero Receber</button>
+            </div>
+            <p class="mt-4 text-sm text-on-surface-variant/70 flex items-center gap-2">
+              <span class="material-symbols-outlined" style="font-size:14px; font-variation-settings:'FILL' 1;">verified</span>
+              Junte-se a mais de 15.000 educadores.
+            </p>
+          </div>
+          <div class="relative">
+            <div class="relative z-10 w-full aspect-square bg-gradient-to-br from-blue-200 to-teal-200 rounded-2xl shadow-2xl border-8 border-white flex items-center justify-center">
+              <span class="material-symbols-outlined text-blue-400/50" style="font-size:120px; font-variation-settings:'FILL' 1;">water_drop</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Value props -->
+      <section class="py-20 bg-surface-container-low rounded-t-[3rem]">
+        <div class="max-w-5xl mx-auto px-6">
+          <div class="text-center mb-14">
+            <h2 class="font-headline text-3xl font-bold mb-3">O que pinga na sua caixa de entrada?</h2>
+            <p class="text-on-surface-variant max-w-xl mx-auto">Conteúdo curado por especialistas em Educação Especial e Inclusiva.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <div class="bg-surface-container-lowest p-9 rounded-2xl hover:-translate-y-2 transition-transform duration-500">
+              <div class="w-14 h-14 bg-primary-fixed rounded-xl flex items-center justify-center mb-7">
+                <span class="material-symbols-outlined text-primary" style="font-size:28px; font-variation-settings:'FILL' 1;">auto_stories</span>
+              </div>
+              <h3 class="font-headline text-xl font-bold mb-3">Materiais Exclusivos</h3>
+              <p class="text-on-surface-variant leading-relaxed text-sm">Pranchas de comunicação alternativa, checklists de acessibilidade e roteiros de PEI para baixar e usar.</p>
+            </div>
+            <div class="bg-surface-container-lowest p-9 rounded-2xl hover:-translate-y-2 transition-transform duration-500">
+              <div class="w-14 h-14 bg-secondary-fixed rounded-xl flex items-center justify-center mb-7">
+                <span class="material-symbols-outlined text-secondary" style="font-size:28px; font-variation-settings:'FILL' 1;">lightbulb</span>
+              </div>
+              <h3 class="font-headline text-xl font-bold mb-3">Dicas Pedagógicas</h3>
+              <p class="text-on-surface-variant leading-relaxed text-sm">Estratégias de diferenciação curricular e manejo de comportamento baseadas em evidências científicas.</p>
+            </div>
+            <div class="bg-surface-container-lowest p-9 rounded-2xl hover:-translate-y-2 transition-transform duration-500">
+              <div class="w-14 h-14 bg-tertiary-fixed rounded-xl flex items-center justify-center mb-7">
+                <span class="material-symbols-outlined text-tertiary" style="font-size:28px; font-variation-settings:'FILL' 1;">newspaper</span>
+              </div>
+              <h3 class="font-headline text-xl font-bold mb-3">Notícias do AEE</h3>
+              <p class="text-on-surface-variant leading-relaxed text-sm">Fique por dentro de mudanças na legislação, novos recursos de TA e eventos importantes do setor.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="py-20 px-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="flex justify-center mb-10">
+            <span class="material-symbols-outlined text-5xl text-primary/20" style="font-variation-settings:'FILL' 1;">format_quote</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <div>
+              <p class="text-xl font-headline font-medium italic text-on-surface leading-relaxed mb-7">"O Drops de Saber se tornou meu café da manhã de segunda-feira. As dicas sobre autismo mudaram a forma como organizo minha rotina escolar."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-blue-200 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-blue-600" style="font-size:22px; font-variation-settings:'FILL' 1;">person</span>
+                </div>
+                <div><p class="font-bold text-sm">Mariana Costa</p><p class="text-xs text-on-surface-variant">Professora de AEE – SP</p></div>
+              </div>
+            </div>
+            <div>
+              <p class="text-xl font-headline font-medium italic text-on-surface leading-relaxed mb-7">"Como pai, finalmente sinto que tenho ferramentas para dialogar com a escola e apoiar o desenvolvimento do meu filho em casa."</p>
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-teal-200 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-teal-600" style="font-size:22px; font-variation-settings:'FILL' 1;">person</span>
+                </div>
+                <div><p class="font-bold text-sm">Ricardo Alencar</p><p class="text-xs text-on-surface-variant">Pai Atípico &amp; Advogado</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══════════════════════════════════════ DASHBOARD PAGE ═══════════════════════════════════════ -->
+    <div data-page="dashboard">
+      <div class="px-6 py-10 max-w-5xl mx-auto">
+        <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div>
+            <h1 class="text-3xl md:text-4xl font-black font-headline tracking-tight text-on-surface">
+              Olá, João! <span class="text-primary">Pronto para brilhar?</span>
+            </h1>
+            <p class="text-base text-on-surface-variant mt-2 max-w-xl">Hoje é um dia maravilhoso para aprender algo novo. Você já completou 3 atividades esta semana!</p>
+          </div>
+          <span class="bg-secondary-container text-on-secondary-container px-5 py-2 rounded-full font-bold text-sm flex items-center gap-2 w-fit">
+            <span class="material-symbols-outlined" style="font-size:18px; font-variation-settings:'FILL' 1;">local_fire_department</span> 3 Dias Seguidos
+          </span>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <!-- Progress -->
+          <section class="md:col-span-8 space-y-7">
+            <div class="bg-surface-container-lowest p-8 md:p-10 rounded-2xl shadow-sm relative overflow-hidden">
+              <div class="flex flex-col md:flex-row items-center gap-10">
+                <!-- Circle -->
+                <div class="relative w-44 h-44 shrink-0">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle class="text-surface-container-highest" cx="50" cy="50" fill="transparent" r="42" stroke="currentColor" stroke-width="8"/>
+                    <circle class="text-primary" cx="50" cy="50" fill="transparent" r="42" stroke="currentColor" stroke-dasharray="263.89" stroke-dashoffset="65.97" stroke-linecap="round" stroke-width="8"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-4xl font-black font-headline text-on-surface">75%</span>
+                    <span class="text-xs uppercase tracking-widest font-bold text-on-surface-variant">Concluído</span>
+                  </div>
+                </div>
+                <div class="flex-1 text-center md:text-left">
+                  <h3 class="text-xl font-bold font-headline mb-3">Progresso Geral</h3>
+                  <p class="text-on-surface-variant leading-relaxed text-sm mb-5">Seu foco em alfabetização ajudou a aumentar sua média em 15% este mês. Continue assim!</p>
+                  <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+                    <div class="bg-surface-container-low px-4 py-2 rounded-lg text-sm font-semibold"><span class="text-primary font-bold">12/15</span> Lições</div>
+                    <div class="bg-surface-container-low px-4 py-2 rounded-lg text-sm font-semibold"><span class="text-secondary font-bold">480</span> Pontos</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modules -->
+            <div class="space-y-4">
+              <h3 class="text-xl font-bold font-headline flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" style="font-size:20px;">route</span> Trilha de Aprendizado
+              </h3>
+              <div id="modules-list" class="space-y-4"></div>
+            </div>
+          </section>
+
+          <!-- Achievements -->
+          <section class="md:col-span-4 space-y-6">
+            <div class="glass-card p-7 rounded-2xl space-y-7">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold font-headline">Conquistas</h3>
+                <a class="text-xs font-bold text-primary uppercase tracking-widest hover:underline cursor-pointer">Ver todas</a>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="aspect-square rounded-xl bg-white flex flex-col items-center justify-center p-3 text-center space-y-1.5 border border-outline-variant/10">
+                  <div class="w-11 h-11 bg-primary/10 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary" style="font-size:22px; font-variation-settings:'FILL' 1;">star</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Super Estrela</span>
+                </div>
+                <div class="aspect-square rounded-xl bg-white flex flex-col items-center justify-center p-3 text-center space-y-1.5 border border-outline-variant/10">
+                  <div class="w-11 h-11 bg-tertiary-fixed/30 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-tertiary" style="font-size:22px; font-variation-settings:'FILL' 1;">military_tech</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Mestre Lógico</span>
+                </div>
+                <div class="aspect-square rounded-xl bg-white flex flex-col items-center justify-center p-3 text-center space-y-1.5 border border-outline-variant/10">
+                  <div class="w-11 h-11 bg-secondary-container/30 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-secondary" style="font-size:22px; font-variation-settings:'FILL' 1;">workspace_premium</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Primeiro Passo</span>
+                </div>
+                <div class="aspect-square rounded-xl bg-slate-100/50 flex flex-col items-center justify-center p-3 text-center space-y-1.5 border border-dashed border-outline-variant/30 opacity-60">
+                  <div class="w-11 h-11 bg-slate-200 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-slate-400" style="font-size:22px;">lock</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight text-slate-400">Em Breve...</span>
+                </div>
+              </div>
+              <!-- Mentor -->
+              <div class="pt-7 border-t border-outline-variant/20">
+                <h4 class="font-bold font-headline mb-3 text-sm">Seu Mentor</h4>
+                <div class="bg-primary/5 p-4 rounded-xl flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-blue-600" style="font-size:22px; font-variation-settings:'FILL' 1;">person</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold truncate">Profa. Ana Paula</p>
+                    <p class="text-xs text-on-surface-variant italic truncate">"Te mandei um novo desafio!"</p>
+                  </div>
+                  <div class="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+            <!-- Next Activity -->
+            <div class="bg-inverse-surface p-7 rounded-2xl text-white space-y-5">
+              <div class="space-y-1">
+                <span class="text-xs uppercase tracking-widest font-bold text-primary-fixed-dim">Sugestão de Hoje</span>
+                <h4 class="text-lg font-bold font-headline">O Mistério dos Números</h4>
+              </div>
+              <p class="text-sm text-surface-container-low/80 leading-relaxed">Aprenda a contar brincando com pequenos animais em uma floresta mágica.</p>
+              <button class="w-full bg-white text-on-surface py-2.5 rounded-full font-bold text-sm hover:bg-primary-fixed transition-colors" onclick="showToast('Atividade iniciada! Boa sorte!')">Começar Agora</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ SEARCH PAGE ═══════════════════════════════════════ -->
+    <div data-page="search">
+      <div class="px-6 py-10 max-w-5xl mx-auto">
+        <h1 class="font-headline text-3xl font-extrabold mb-2">Resultados da busca</h1>
+        <p class="text-on-surface-variant mb-8" id="search-subtitle">Mostrando resultados para: <strong id="search-term"></strong></p>
+        <div id="search-results" class="space-y-4"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-slate-50 border-t border-slate-200 mt-16">
+  <div class="flex flex-col md:flex-row justify-between items-center px-8 py-10 max-w-7xl mx-auto gap-6 text-sm font-body">
+    <div>
+      <span class="text-base font-bold text-slate-900 block">Gotinhas de AEE</span>
+      <p class="text-slate-500 mt-1">© 2024 Gotinhas de AEE. Todos os direitos reservados.</p>
+    </div>
+    <nav class="flex flex-wrap justify-center gap-6">
+      <a class="text-slate-500 hover:text-blue-500 transition-colors cursor-pointer" onclick="showToast('Termos em breve!')">Termos de Uso</a>
+      <a class="text-slate-500 hover:text-blue-500 transition-colors cursor-pointer" onclick="showToast('Política de privacidade em breve!')">Privacidade</a>
+      <a class="text-slate-500 hover:text-blue-500 transition-colors cursor-pointer" onclick="navigate('about')">Acessibilidade</a>
+      <a class="text-slate-500 hover:text-blue-500 transition-colors cursor-pointer" onclick="showToast('FAQ em breve!')">FAQ</a>
+    </nav>
+    <div class="flex gap-3">
+      <button class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 hover:bg-blue-700 hover:text-white transition-all" onclick="showToast('Abrindo rede social!')">
+        <span class="material-symbols-outlined" style="font-size:16px;">public</span>
+      </button>
+      <button class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 hover:bg-blue-700 hover:text-white transition-all" onclick="navigate('newsletter')">
+        <span class="material-symbols-outlined" style="font-size:16px;">mail</span>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile bottom nav -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/85 backdrop-blur-lg border-t border-blue-100/10 shadow-lg rounded-t-3xl">
+  <button class="flex flex-col items-center text-xs gap-1" onclick="navigate('home')">
+    <span class="material-symbols-outlined text-blue-400" style="font-size:22px;">home</span>
+  </button>
+  <button class="flex flex-col items-center text-xs gap-1" onclick="navigate('materials')">
+    <span class="material-symbols-outlined text-blue-400" style="font-size:22px;">folder_open</span>
+  </button>
+  <button class="flex flex-col items-center text-xs gap-1" onclick="navigate('blog')">
+    <span class="material-symbols-outlined text-blue-400" style="font-size:22px;">article</span>
+  </button>
+  <button class="flex flex-col items-center text-xs gap-1" onclick="navigate('forum')">
+    <span class="material-symbols-outlined text-blue-400" style="font-size:22px;">forum</span>
+  </button>
+  <button class="flex flex-col items-center text-xs gap-1" onclick="navigate('dashboard')">
+    <span class="material-symbols-outlined text-blue-400" style="font-size:22px;">account_circle</span>
+  </button>
+</nav>
+
+<!-- FAB -->
+<button class="fixed bottom-20 md:bottom-8 right-6 w-14 h-14 signature-gradient text-white rounded-full shadow-2xl shadow-primary/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40 group" onclick="navigate('forum');openNewTopicModal()">
+  <span class="material-symbols-outlined" style="font-size:26px;">add</span>
+  <span class="absolute right-full mr-3 px-3 py-1.5 bg-on-surface text-white text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Novo Recurso</span>
+</button>
+
+<script>
+const BLOG_POSTS = [
+  { title: "O Papel do Lúdico no Desenvolvimento Cognitivo", cat: "Metodologias", author: "Dr. Ricardo Melo", time: "5 min", icon: "toys", color: "from-yellow-100 to-orange-100", iconColor: "text-orange-400" },
+  { title: "Comunicação Alternativa: Primeiros Passos", cat: "Comunicação", author: "Beatriz Costa", time: "8 min", icon: "record_voice_over", color: "from-teal-100 to-teal-200", iconColor: "text-teal-500" },
+  { title: "Adaptação Curricular no Ensino Fundamental", cat: "Inclusão", author: "Ana Paula Silva", time: "6 min", icon: "school", color: "from-purple-100 to-purple-200", iconColor: "text-purple-500" },
+  { title: "Direitos da Pessoa com Deficiência no Contexto Escolar", cat: "Legislação", author: "Marcos Oliveira", time: "10 min", icon: "gavel", color: "from-blue-100 to-blue-200", iconColor: "text-blue-500" },
+  { title: "Tecnologia Assistiva de Baixo Custo", cat: "Tech", author: "Maria Fernanda", time: "7 min", icon: "devices", color: "from-green-100 to-green-200", iconColor: "text-green-500" },
+  { title: "Habilidades Sociais e TEA: Estratégias Eficazes", cat: "TEA", author: "Dr. Paulo Lima", time: "9 min", icon: "groups", color: "from-pink-100 to-pink-200", iconColor: "text-pink-500" },
+  { title: "Práticas de Mindfulness para Alunos com TDAH", cat: "Metodologias", author: "Camila Torres", time: "6 min", icon: "self_improvement", color: "from-amber-100 to-amber-200", iconColor: "text-amber-500" },
+  { title: "Construindo um PEI Eficaz: Passo a Passo", cat: "Legislação", author: "Ana Paula Silva", time: "12 min", icon: "assignment", color: "from-indigo-100 to-indigo-200", iconColor: "text-indigo-500" },
+];
+const POSTS_PER_PAGE = 4;
+let currentBlogPage = 0;
+
+function renderBlog() {
+  const grid = document.getElementById('blog-grid');
+  const start = currentBlogPage * POSTS_PER_PAGE;
+  const posts = BLOG_POSTS.slice(start, start + POSTS_PER_PAGE);
+  grid.innerHTML = posts.map(p => `
+    <article class="flex flex-col group card-hover cursor-pointer" onclick="navigate('article')">
+      <div class="aspect-video rounded-xl overflow-hidden mb-5 bg-gradient-to-br ${p.color} flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined ${p.iconColor}" style="font-size:48px; font-variation-settings:'FILL' 1;">${p.icon}</span>
+      </div>
+      <div class="flex gap-2 mb-3">
+        <span class="px-3 py-1 rounded-xl bg-secondary-container/50 text-on-secondary-container text-xs font-bold uppercase tracking-widest">${p.cat}</span>
+      </div>
+      <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors leading-snug font-headline">${p.title}</h3>
+      <div class="mt-auto flex items-center justify-between pt-4 border-t border-blue-100/20">
+        <span class="text-sm font-medium text-on-surface">${p.author}</span>
+        <span class="text-xs text-on-surface-variant">${p.time} leitura</span>
+      </div>
+    </article>
+  `).join('');
+  const total = Math.ceil(BLOG_POSTS.length / POSTS_PER_PAGE);
+  const pages = document.getElementById('blog-pages');
+  pages.innerHTML = Array.from({length: total}, (_,i) => `
+    <button class="w-11 h-11 rounded-full ${i===currentBlogPage ? 'bg-primary text-white' : 'border border-primary/20 text-primary hover:bg-primary-fixed'} flex items-center justify-center font-bold transition-colors" onclick="setPage(${i})">${i+1}</button>
+  `).join('');
+}
+
+function setPage(p) { currentBlogPage = p; renderBlog(); window.scrollTo({top:0,behavior:'smooth'}); }
+function blogPage(d) {
+  const total = Math.ceil(BLOG_POSTS.length / POSTS_PER_PAGE);
+  currentBlogPage = Math.max(0, Math.min(total-1, currentBlogPage+d));
+  renderBlog();
+}
+
+const FORUM_TOPICS = [
+  { cat: "Relatos de Caso", title: "Dicas para alfabetização em casa: O que funcionou para meu filho autista", preview: '"Olá comunidade! Gostaria de compartilhar algumas estratégias visuais que usei com o Pedro..."', author: "Maria Oliveira", role: "Especialista em AEE", time: "há 2 horas", comments: 24, likes: 152, featured: true },
+  { cat: "Relatos de Caso", title: "Apoio emocional para pais: Lidando com o diagnóstico inicial", preview: '"Receber o diagnóstico nunca é fácil, mas encontrar uma rede de apoio transformou minha jornada..."', author: "Ricardo Alves", role: "Pai de 2", time: "há 5h", comments: 12, likes: 45 },
+  { cat: "Pedagogia", title: "Como adaptar atividades lúdicas para crianças com mobilidade reduzida?", preview: '"Estou buscando sugestões de jogos de tabuleiro ou brincadeiras de roda que possam ser inclusivas..."', author: "Ana Paula", role: "Pedagoga", time: "há 8h", comments: 8, likes: 31 },
+  { cat: "Dúvidas Gerais", title: "Quais os direitos garantidos pelo BPC para autistas em 2024?", preview: '"Alguém tem informações atualizadas sobre as novas portarias do INSS para este ano?"', author: "Carlos Drummond", role: "Advogado", time: "há 1 dia", comments: 19, likes: 67 },
+  { cat: "Materiais", title: "Compartilhando: Prancha de comunicação para não-verbais que criei", preview: '"Desenvolvi uma prancha com 80 símbolos organizados por categorias. Segue o PDF gratuito..."', author: "Fernanda Lima", role: "Fonoaudióloga", time: "há 2 dias", comments: 33, likes: 210 },
+  { cat: "Pedagogia", title: "PECS vs. Proloquo2Go: qual a melhor escolha para meu aluno?", preview: '"Trabalho com um aluno de 8 anos com TEA nível 3. Gostaria de opiniões de quem usa os dois sistemas..."', author: "Prof. Sérgio", role: "Prof. de AEE", time: "há 3 dias", comments: 14, likes: 39 },
+];
+
+function renderForum(filter='all') {
+  const list = document.getElementById('forum-list');
+  const topics = FORUM_TOPICS.filter(t => filter==='all' || t.cat===filter);
+  list.innerHTML = topics.map((t,i) => {
+    const featured = t.featured && i===0 && filter==='all';
+    if (featured) return `
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mb-2">
+        <div class="md:col-span-8 bg-surface-container-lowest rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow card-hover cursor-pointer" onclick="openTopicModal('${escQ(t.title)}','${escQ(t.preview)}','${t.author}','${t.role}','${t.time}',${t.comments},${t.likes})">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed-variant text-xs font-bold rounded-full uppercase tracking-widest">Destaque</span>
+            <span class="text-xs text-on-surface-variant/60">• ${t.time}</span>
+          </div>
+          <h3 class="text-xl font-headline font-bold text-on-surface leading-snug mb-3">${t.title}</h3>
+          <p class="text-on-surface-variant font-body leading-relaxed mb-5 text-sm">${t.preview}</p>
+          <div class="flex items-center justify-between pt-5 border-t border-slate-100/50">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-blue-200 flex items-center justify-center">
+                <span class="material-symbols-outlined text-blue-600" style="font-size:18px; font-variation-settings:'FILL' 1;">person</span>
+              </div>
+              <div><p class="text-sm font-bold text-on-surface">${t.author}</p><p class="text-xs text-slate-400">${t.role}</p></div>
+            </div>
+            <div class="flex gap-4">
+              <span class="flex items-center gap-1 text-xs text-on-surface-variant/70"><span class="material-symbols-outlined" style="font-size:14px;">forum</span> ${t.comments}</span>
+              <span class="flex items-center gap-1 text-xs text-on-surface-variant/70"><span class="material-symbols-outlined" style="font-size:14px;">favorite</span> ${t.likes}</span>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-4 bg-surface-container-low rounded-2xl p-8 flex flex-col justify-center border border-white/40">
+          <div class="w-11 h-11 bg-primary rounded-full mb-5 flex items-center justify-center text-white shadow-xl">
+            <span class="material-symbols-outlined" style="font-size:20px; font-variation-settings:'FILL' 1;">auto_awesome</span>
+          </div>
+          <h4 class="font-headline font-bold text-on-surface text-lg mb-2">Tópico do Mês</h4>
+          <p class="text-sm text-on-surface-variant mb-5 leading-relaxed">Participe da discussão sobre "Adaptação Curricular para Deficiência Intelectual" e ganhe um badge exclusivo.</p>
+          <a class="text-primary font-bold text-sm inline-flex items-center gap-1 cursor-pointer hover:gap-2 transition-all">
+            Ver mais <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+          </a>
+        </div>
+      </div>`;
+    return `
+      <div class="group bg-surface-container-low/50 hover:bg-surface-container-lowest transition-all duration-500 rounded-2xl p-6 flex flex-col md:flex-row gap-5 items-start md:items-center card-hover cursor-pointer" onclick="openTopicModal('${escQ(t.title)}','${escQ(t.preview)}','${t.author}','${t.role}','${t.time}',${t.comments},${t.likes})">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-surface-container-highest text-on-surface-variant text-xs px-3 py-1 rounded-full font-bold">${t.cat}</span>
+            <span class="text-xs text-slate-400">${t.time}</span>
+          </div>
+          <h3 class="text-base font-headline font-bold text-on-surface group-hover:text-primary transition-colors mb-1">${t.title}</h3>
+          <p class="text-sm text-on-surface-variant line-clamp-1">${t.preview}</p>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+          <div class="text-right hidden sm:block">
+            <p class="text-sm font-bold text-on-surface">${t.author}</p>
+            <p class="text-xs text-slate-400">${t.role}</p>
+          </div>
+          <div class="flex gap-3 text-xs text-on-surface-variant/70">
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined" style="font-size:14px;">forum</span> ${t.comments}</span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined" style="font-size:14px;">favorite</span> ${t.likes}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  if(!topics.length) list.innerHTML = `<div class="text-center py-16 text-on-surface-variant"><span class="material-symbols-outlined text-5xl block mb-3 text-outline">forum</span><p class="text-base font-medium">Nenhum tópico nesta categoria ainda.</p></div>`;
+}
+
+function filterForum(btn) {
+  document.querySelectorAll('.forum-filter').forEach(b => b.classList.remove('selected','bg-primary','text-white'));
+  btn.classList.add('selected','bg-primary','text-white');
+  renderForum(btn.dataset.fcat);
+}
+function loadMoreForum() { showToast('Carregando mais tópicos…'); }
+
+function escQ(s) { return s.replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+function openTopicModal(title, preview, author, role, time, comments, likes) {
+  document.getElementById('modal-content').innerHTML = `
+    <div class="mb-5 flex items-start justify-between gap-4">
+      <h2 class="font-headline font-extrabold text-xl text-on-surface leading-snug">${title}</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 shrink-0"><span class="material-symbols-outlined" style="font-size:22px;">close</span></button>
+    </div>
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-full bg-blue-200 flex items-center justify-center">
+        <span class="material-symbols-outlined text-blue-600" style="font-size:20px; font-variation-settings:'FILL' 1;">person</span>
+      </div>
+      <div><p class="font-bold text-sm">${author}</p><p class="text-xs text-on-surface-variant">${role} · ${time}</p></div>
+    </div>
+    <p class="text-on-surface-variant leading-relaxed mb-7">${preview}</p>
+    <div class="flex gap-4 mb-7">
+      <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-primary-fixed text-primary font-semibold text-sm hover:bg-primary hover:text-white transition-all" onclick="showToast('Curtiu!')">
+        <span class="material-symbols-outlined" style="font-size:16px;">favorite</span> ${likes} Curtidas
+      </button>
+      <span class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm">
+        <span class="material-symbols-outlined" style="font-size:16px;">forum</span> ${comments} Comentários
+      </span>
+    </div>
+    <div class="border-t border-outline-variant/20 pt-5">
+      <p class="text-sm font-bold text-on-surface mb-3">Deixe um comentário</p>
+      <textarea id="modal-comment" class="w-full bg-surface-container-high border-none rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary/20 min-h-20 mb-3" placeholder="Escreva sua resposta..."></textarea>
+      <button class="signature-gradient text-white px-6 py-2.5 rounded-full font-bold text-sm active:scale-95 transition-all" onclick="showToast('Comentário publicado!');closeModal()">Publicar</button>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function openNewTopicModal() {
+  document.getElementById('modal-content').innerHTML = `
+    <div class="mb-5 flex items-start justify-between gap-4">
+      <h2 class="font-headline font-extrabold text-xl text-on-surface">Novo Tópico</h2>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><span class="material-symbols-outlined" style="font-size:22px;">close</span></button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="text-sm font-semibold text-on-surface mb-1 block">Categoria</label>
+        <select class="w-full bg-surface-container-high border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20">
+          <option>Pedagogia</option><option>Relatos de Caso</option><option>Materiais</option><option>Dúvidas Gerais</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-on-surface mb-1 block">Título</label>
+        <input id="new-topic-title" class="w-full bg-surface-container-high border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20" placeholder="Qual é a sua dúvida ou tema?"/>
+      </div>
+      <div>
+        <label class="text-sm font-semibold text-on-surface mb-1 block">Descrição</label>
+        <textarea id="new-topic-body" class="w-full bg-surface-container-high border-none rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 min-h-32" placeholder="Conte mais detalhes..."></textarea>
+      </div>
+      <button class="w-full signature-gradient text-white py-3.5 rounded-full font-bold active:scale-95 transition-all" onclick="publishTopic()">Publicar Tópico</button>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function publishTopic() {
+  const title = document.getElementById('new-topic-title').value.trim();
+  if (!title) { showToast('Por favor, adicione um título!'); return; }
+  showToast('Tópico publicado com sucesso!');
+  closeModal();
+}
+
+function closeModal(e) {
+  if (!e || e.target===document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.add('hidden');
+  }
+}
+
+const COMMENTS = [
+  { name: 'Ricardo Alves', time: '2 dias atrás', text: 'Excelente artigo! Tenho utilizado jogos de tabuleiro adaptados e o progresso na interação social dos meus alunos tem sido fantástico.' },
+  { name: 'Marina Silva', time: 'Ontem', text: 'Vocês teriam sugestões de materiais específicos para alunos com deficiência motora severa? Adoraria ler sobre isso.' },
+  { name: 'Profa. Daniela', time: 'Hoje', text: 'Trabalho com AEE há 12 anos e esse artigo resume muito do que aprendi na prática. Obrigada por espalhar esses saberes!' },
+];
+function renderComments() {
+  const el = document.getElementById('comments-list');
+  if (!el) return;
+  el.innerHTML = COMMENTS.map(c => `
+    <div class="flex gap-4">
+      <div class="w-11 h-11 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-blue-600" style="font-size:20px; font-variation-settings:'FILL' 1;">person</span>
+      </div>
+      <div class="flex-1 bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <h4 class="font-bold text-on-surface text-sm">${c.name}</h4>
+          <span class="text-xs text-on-surface-variant">${c.time}</span>
+        </div>
+        <p class="text-on-surface-variant text-sm leading-relaxed">${c.text}</p>
+      </div>
+    </div>
+  `).join('');
+}
+function addComment() {
+  const input = document.getElementById('comment-input');
+  const text = input.value.trim();
+  if (!text) { showToast('Escreva um comentário!'); return; }
+  COMMENTS.push({ name: 'Você', time: 'Agora', text });
+  input.value = '';
+  renderComments();
+  showToast('Comentário publicado!');
+}
+
+function likeArticle(btn) {
+  const span = btn.querySelector('.like-count');
+  const cur = parseInt(span.textContent);
+  span.textContent = (cur+1)+' Curtidas';
+  btn.classList.add('text-red-500');
+  showToast('Você curtiu este artigo!');
+}
+
+const MODULES = [
+  { name: 'Alphabetização', pct: 80, color: 'bg-primary', msg: 'Excelente trabalho! Você já conhece quase todas as vogais!', icon: 'spellcheck' },
+  { name: 'Matemática', pct: 50, color: 'bg-tertiary', msg: 'Quase lá! Vamos praticar somas divertidas hoje?', icon: 'calculate' },
+  { name: 'Habilidades Sociais', pct: 90, color: 'bg-secondary', msg: 'Incrível! Você é um mestre da amizade e cooperação.', icon: 'groups' },
+];
+function renderModules() {
+  const el = document.getElementById('modules-list');
+  if (!el) return;
+  el.innerHTML = MODULES.map(m => `
+    <div class="group bg-surface-container-lowest p-5 rounded-xl hover:shadow-xl hover:shadow-blue-900/5 transition-all cursor-pointer">
+      <div class="flex flex-col md:flex-row md:items-center gap-5">
+        <div class="w-14 h-14 rounded-xl bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined" style="font-size:28px;">${m.icon}</span>
+        </div>
+        <div class="flex-1 space-y-2">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold font-headline text-base">${m.name}</h4>
+            <span class="text-sm font-bold text-primary">${m.pct}%</span>
+          </div>
+          <div class="h-2.5 w-full bg-surface-container rounded-full overflow-hidden">
+            <div class="h-full ${m.color} rounded-full progress-bar" style="width:${m.pct}%"></div>
+          </div>
+          <p class="text-xs font-medium text-on-surface-variant italic">"${m.msg}"</p>
+        </div>
+        <button class="p-2.5 rounded-full hover:bg-primary/5 text-primary transition-colors">
+          <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward_ios</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function navigate(page) {
+  document.querySelectorAll('[data-page]').forEach(p => p.classList.remove('active'));
+  const target = document.querySelector(`[data-page="${page}"]`);
+  if (target) { target.classList.add('active'); }
+  // Update nav active states
+  document.querySelectorAll('[data-nav]').forEach(l => { l.classList.remove('active'); if(l.dataset.nav===page) l.classList.add('active'); });
+  document.querySelectorAll('[data-sidebar]').forEach(l => { l.classList.remove('active'); if(l.dataset.sidebar===page) l.classList.add('active'); });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(page==='blog') renderBlog();
+  if(page==='forum') renderForum();
+  if(page==='article') renderComments();
+  if(page==='dashboard') renderModules();
+}
+
+function subscribe(inputId) {
+  const el = document.getElementById(inputId);
+  const email = el ? el.value.trim() : '';
+  if (!email || !email.includes('@')) { showToast('Por favor, insira um e-mail válido!'); return; }
+  showToast('Inscrição realizada! Bem-vindo(a) às Gotinhas! 🎉');
+  if (el) el.value = '';
+}
+
+function downloadMat(name) { showToast(`Baixando: ${name}...`); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function toggleMobileMenu() {
+  const m = document.getElementById('mobile-menu');
+  m.classList.toggle('hidden');
+}
+
+function filterHome(btn) {
+  document.querySelectorAll('[data-cat]').forEach(b => { b.classList.remove('selected','bg-primary','text-white'); b.classList.add('bg-surface-container-high','text-on-surface-variant'); });
+  btn.classList.add('selected','bg-primary','text-white'); btn.classList.remove('bg-surface-container-high','text-on-surface-variant');
+  const cat = btn.dataset.cat;
+  document.querySelectorAll('[data-cats]').forEach(a => {
+    const cats = a.dataset.cats ? a.dataset.cats.split(',') : [];
+    a.style.display = (cat==='todos' || cats.includes(cat)) ? '' : 'none';
+  });
+}
+
+function filterMaterials(btn) {
+  if(btn) {
+    document.querySelectorAll('.mat-filter').forEach(b => { b.classList.remove('selected','bg-primary','text-white'); b.classList.add('bg-surface-container-high','text-on-surface-variant'); });
+    btn.classList.add('selected','bg-primary','text-white'); btn.classList.remove('bg-surface-container-high','text-on-surface-variant');
+  }
+  const activeFilter = document.querySelector('.mat-filter.selected')?.dataset.filter || 'all';
+  const search = document.getElementById('mat-search')?.value.toLowerCase() || '';
+  let any = false;
+  document.querySelectorAll('.mat-card').forEach(card => {
+    const type = card.dataset.type;
+    const title = (card.dataset.title||'').toLowerCase();
+    const matchFilter = activeFilter==='all' || type===activeFilter;
+    const matchSearch = !search || title.includes(search);
+    card.closest('[data-section]') && (card.style.display = (matchFilter && matchSearch) ? '' : 'none');
+    if (matchFilter && matchSearch) any = true;
+  });
+  document.querySelectorAll('[data-section]').forEach(sec => {
+    const visible = [...sec.querySelectorAll('.mat-card')].some(c => c.style.display !== 'none');
+    sec.style.display = visible ? '' : 'none';
+  });
+  const noRes = document.getElementById('mat-no-results');
+  if(noRes) noRes.classList.toggle('hidden', any);
+}
+
+const SEARCH_DATA = [
+  { title: 'Dominó das Emoções', type: 'Material', page: 'materials' },
+  { title: 'Sequência Lógica Visual', type: 'Material', page: 'materials' },
+  { title: 'Alfabeto Tátil', type: 'Material', page: 'materials' },
+  { title: 'Rotina Ilustrada', type: 'Material', page: 'materials' },
+  { title: 'Histórias Sociais', type: 'Material', page: 'materials' },
+  { title: 'O Papel do Lúdico no Desenvolvimento Cognitivo', type: 'Artigo', page: 'article' },
+  { title: 'Comunicação Alternativa: Primeiros Passos', type: 'Artigo', page: 'article' },
+  { title: 'Adaptação Curricular no Ensino Fundamental', type: 'Artigo', page: 'article' },
+  { title: 'Dicas para alfabetização com autismo', type: 'Tópico', page: 'forum' },
+  { title: 'Newsletter Drops de Saber', type: 'Newsletter', page: 'newsletter' },
+];
+function doSearch() {
+  const q = document.getElementById('global-search').value.trim().toLowerCase();
+  if (!q) return;
+  const results = SEARCH_DATA.filter(r => r.title.toLowerCase().includes(q));
+  document.getElementById('search-term').textContent = q;
+  const el = document.getElementById('search-results');
+  if(!results.length) { el.innerHTML = `<div class="text-center py-16 text-on-surface-variant"><span class="material-symbols-outlined text-5xl block mb-3 text-outline">search_off</span><p class="text-base font-medium">Nenhum resultado encontrado para "${q}"</p></div>`; }
+  else { el.innerHTML = results.map(r => `
+    <div class="bg-surface-container-lowest rounded-2xl p-5 flex items-center gap-5 shadow-sm card-hover cursor-pointer" onclick="navigate('${r.page}')">
+      <div class="w-11 h-11 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+        <span class="material-symbols-outlined" style="font-size:20px; font-variation-settings:'FILL' 1;">${r.type==='Material'?'folder_open':r.type==='Artigo'?'article':r.type==='Tópico'?'forum':'mail'}</span>
+      </div>
+      <div class="flex-1">
+        <p class="font-bold text-on-surface text-sm">${r.title}</p>
+        <p class="text-xs text-on-surface-variant">${r.type}</p>
+      </div>
+      <span class="material-symbols-outlined text-outline" style="font-size:16px;">arrow_forward_ios</span>
+    </div>`).join(''); }
+  navigate('search');
+}
+
+// Init
+renderBlog();
+renderForum();
+</script>
+</body>
+</html>
